@@ -1,0 +1,204 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+:root {
+  --background: #f5f9ff;
+  --foreground: #081225;
+  --card: #ffffff;
+  --card-foreground: #081225;
+  --popover: #ffffff;
+  --popover-foreground: #081225;
+  --primary: #126bff;
+  --primary-text: #0f5fe0;
+  --primary-foreground: #ffffff;
+  --secondary: #e8f1ff;
+  --secondary-foreground: #061b49;
+  --muted: #eaf1fa;
+  --muted-foreground: #64748b;
+  --muted-foreground-readable: #5b6b82;
+  --accent: #ddf7ff;
+  --accent-foreground: #061b49;
+  --destructive: #b4232d;
+  --destructive-foreground: #ffffff;
+  --border: #d5e1ef;
+  --input: #b8c9dc;
+  --ring: #126bff;
+  --brand-deep: #061b49;
+  --brand-flow: #126bff;
+  --brand-cyan: #16b7e8;
+  --success: #0b684c;
+  --success-foreground: #0b684c;
+  --warning: #f5b84b;
+  --danger: #b4232d;
+  --chart-1: #126bff;
+  --chart-2: #16b7e8;
+  --chart-3: #18c78a;
+  --chart-4: #f5b84b;
+  --chart-5: #ef5b64;
+  --radius: 1rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-flow: var(--brand-flow);
+  --color-brand-cyan: var(--brand-cyan);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --font-sans: "Inter", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, monospace;
+  --radius-xs: calc(var(--radius) * 0.5);
+  --radius-sm: calc(var(--radius) * 0.75);
+  --radius-md: calc(var(--radius) * 0.875);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.25);
+  --radius-2xl: calc(var(--radius) * 1.5);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    min-width: 320px;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-inter), Arial, sans-serif;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--brand-cyan);
+    color: var(--brand-deep);
+  }
+}
+
+@utility font-sans {
+  font-family: var(--font-inter), Arial, sans-serif;
+}
+
+@utility font-mono {
+  font-family: var(--font-jetbrains-mono), Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility data-value {
+  font-family: var(--font-jetbrains-mono), Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.skip-link {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 100;
+  transform: translateY(-180%);
+  border-radius: 0.75rem;
+  background: var(--brand-deep);
+  color: #ffffff;
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  transition: transform 150ms ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+  outline-color: var(--brand-cyan);
+}
+
+/*
+ * The official Azul Fluxo and Slate tokens remain unchanged above. Their
+ * slightly darker foreground companions are used only for normal-size text on
+ * tinted surfaces, where the official colors fall just below WCAG AA.
+ */
+.text-primary {
+  color: var(--primary-text);
+}
+
+.text-muted-foreground {
+  color: var(--muted-foreground-readable);
+}
+
+@media (min-width: 48rem) {
+  body {
+    font-size: 0.875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

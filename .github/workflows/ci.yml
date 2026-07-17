@@ -1,0 +1,105 @@
+name: Qualidade
+
+on:
+  push:
+    branches: [main, "codex/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fase-2:
+    name: Fase 2 — Banco e autenticação
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CI: "true"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Node.js 24.16.0
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24.16.0
+          cache: npm
+
+      - name: npm 11.13.0
+        run: npm install --global npm@11.13.0
+
+      - name: Instalar dependências reproduzíveis
+        run: npm ci
+
+      - name: Bloquear vulnerabilidades críticas conhecidas
+        run: npm audit --audit-level=critical
+
+      - name: Iniciar Supabase local
+        run: npm run db:start
+
+      - name: Exportar configuração pública local
+        shell: bash
+        run: |
+          status_json="$(./node_modules/.bin/supabase status -o json)"
+          supabase_url="$(jq -er '.API_URL // .api_url // .api.url' <<<"$status_json")"
+          publishable_key="$(jq -er '.PUBLISHABLE_KEY // .PUBLISHABLE_DEFAULT_KEY // .publishable_key // .ANON_KEY // .anon_key // .auth.publishable_key // .auth.anon_key' <<<"$status_json")"
+
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$supabase_url"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$publishable_key"
+            echo "NEXT_PUBLIC_APP_URL=http://127.0.0.1:3100"
+            echo "NEXT_PUBLIC_AUTH_GOOGLE_ENABLED=false"
+          } >> "$GITHUB_ENV"
+
+      - name: 1 · Typecheck
+        run: npm run typecheck
+
+      - name: 2 · Lint
+        run: npm run lint
+
+      - name: 3 · Testes unitários
+        run: npm run test:unit
+
+      - name: 4.1 · Reproduzir banco pelas migrations
+        run: npm run db:reset
+
+      - name: 4.2 · Testar banco e matriz RLS
+        run: npm run test:db
+
+      - name: 4.3 · Lint do banco
+        run: npm run db:lint
+
+      - name: 4.4 · Bloquear divergência dos tipos gerados
+        shell: bash
+        run: |
+          generated_types="$(mktemp)"
+          trap 'rm -f "$generated_types"' EXIT
+          ./node_modules/.bin/supabase gen types --local --schema public > "$generated_types"
+
+          if ! cmp --silent "$generated_types" src/types/database.ts; then
+            echo "::error file=src/types/database.ts::Os tipos do banco divergem das migrations. Execute npm run types:database e versione o resultado."
+            diff --unified src/types/database.ts "$generated_types" || true
+            exit 1
+          fi
+
+      - name: 5 · Build
+        run: npm run build
+
+      - name: Preparar Chromium para os gates de navegador
+        run: npx playwright install --with-deps chromium
+
+      - name: 6 · E2E completo
+        run: npm run test:e2e
+
+      - name: 7 · Acessibilidade
+        run: npm run test:a11y
+
+      - name: Encerrar Supabase local
+        if: ${{ always() }}
+        run: npm run db:stop
