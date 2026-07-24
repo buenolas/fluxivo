@@ -32,7 +32,7 @@ export function SpaceCard({ space, archived = false, financialsAvailable = true 
   const roundedProgress = Math.round(progress);
   const roundedVisualProgress = Math.round(visualProgress);
   return (
-    <Card className={archived ? "bg-muted/30" : "transition-shadow hover:shadow-md"}>
+    <Card className={archived ? "bg-muted/35 shadow-none" : "transition-[box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_45px_oklch(0.25_0.08_258/0.12)]"}>
       <CardHeader className="gap-4 pb-4">
         <div className="flex items-start justify-between gap-4">
           <div aria-hidden="true" className="grid size-11 place-items-center rounded-xl bg-primary/10 text-xl font-bold text-primary">{space.icon || "✦"}</div>
@@ -51,7 +51,7 @@ export function SpaceCard({ space, archived = false, financialsAvailable = true 
           />
           <p className="mt-2 text-xs text-muted-foreground">{financialsAvailable ? `${roundedProgress}% da meta em entradas confirmadas.` : "Resumo financeiro indisponível no momento."}</p>
         </div>
-        <dl className="grid grid-cols-2 gap-4 border-t pt-4 text-sm">
+        <dl className="grid grid-cols-2 gap-4 rounded-xl bg-muted/45 p-4 text-sm">
           <div><dt className="text-xs text-muted-foreground">Saldo atual</dt><dd className="mt-1 font-mono font-medium">{financialsAvailable ? formatMoney(balance, space.currency) : "Indisponível"}</dd></div>
           <div><dt className="flex items-center gap-1 text-xs text-muted-foreground"><UsersThree aria-hidden="true" /> Participantes</dt><dd className="mt-1 font-mono font-medium">{space.participantCount}</dd></div>
         </dl>

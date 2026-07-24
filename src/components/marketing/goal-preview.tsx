@@ -5,8 +5,8 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 export function GoalPreview() {
   return (
-    <Card className="relative mx-auto w-full max-w-xl border-primary/15 bg-card shadow-xl shadow-primary/5">
-      <CardHeader className="border-b pb-4">
+    <Card className="relative mx-auto w-full max-w-xl bg-card shadow-[0_28px_80px_oklch(0.25_0.08_258/0.16)]">
+      <CardHeader className="pb-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Espaço demonstrativo</p>
@@ -41,14 +41,14 @@ export function GoalPreview() {
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border bg-muted/25 p-4">
+          <div className="rounded-xl bg-muted/55 p-4">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <ArrowDown aria-hidden="true" className="size-4 text-success" weight="bold" />
               Entradas confirmadas
             </div>
             <p className="mt-2 font-mono text-lg font-medium text-foreground">R$ 13.600</p>
           </div>
-          <div className="rounded-xl border bg-muted/25 p-4">
+          <div className="rounded-xl bg-muted/55 p-4">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <ArrowUp aria-hidden="true" className="size-4 text-destructive" weight="bold" />
               Gastos confirmados
@@ -57,7 +57,7 @@ export function GoalPreview() {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-x-5 gap-y-3 border-t pt-4 text-sm text-muted-foreground">
+        <div className="flex flex-wrap gap-x-5 gap-y-3 pt-2 text-sm text-muted-foreground">
           <span className="inline-flex items-center gap-2">
             <UsersThree aria-hidden="true" className="size-4 text-primary" />
             6 participantes

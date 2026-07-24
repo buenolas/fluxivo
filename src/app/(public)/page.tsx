@@ -72,13 +72,14 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="overflow-hidden border-b">
+      <section className="relative overflow-hidden">
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[34rem] bg-[radial-gradient(circle_at_75%_10%,oklch(0.72_0.145_220/0.16),transparent_38%),radial-gradient(circle_at_20%_0%,oklch(0.57_0.225_259/0.1),transparent_34%)]" />
         <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(28rem,0.9fr)] lg:px-8 lg:py-24">
           <div className="max-w-2xl">
             <Badge className="mb-6" variant="secondary">
               Organização financeira para objetivos em grupo
             </Badge>
-            <h1 className="text-4xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+            <h1 className="text-4xl font-bold leading-[1.08] tracking-[-0.035em] text-foreground sm:text-5xl lg:text-6xl">
               Um objetivo em comum. Tudo claro para todo mundo.
             </h1>
             <p className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
@@ -102,7 +103,7 @@ export default async function HomePage() {
           </div>
 
           <div className="relative lg:pl-4">
-            <div aria-hidden="true" className="absolute -inset-6 -z-10 rounded-[2rem] bg-primary/5" />
+            <div aria-hidden="true" className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-primary/6 blur-sm" />
             <GoalPreview />
           </div>
         </div>

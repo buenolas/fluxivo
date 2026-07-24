@@ -229,13 +229,13 @@ export function ProductShell({ avatarUrl, children, identity, spaces }: { avatar
   const currentSpace = currentSpaceForPath(pathname, spaces);
 
   return (
-    <div className="min-h-svh bg-muted/25">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 bg-brand-deep lg:flex lg:min-h-0 lg:flex-col">
+    <div className="min-h-svh">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 bg-brand-deep lg:m-3 lg:flex lg:h-[calc(100svh-1.5rem)] lg:min-h-0 lg:flex-col lg:rounded-3xl lg:shadow-[0_20px_60px_oklch(0.25_0.08_258/0.22)]">
         <SidebarNavigation pathname={pathname} spaces={spaces} />
       </aside>
 
-      <div className="min-h-svh lg:pl-72">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b bg-background/95 px-4 backdrop-blur sm:px-6">
+      <div className="min-h-svh lg:pl-[19rem]">
+        <header className="sticky top-0 z-30 flex h-18 items-center justify-between gap-4 bg-background/85 px-4 backdrop-blur-xl sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <Sheet>
               <SheetTrigger asChild>
@@ -270,7 +270,7 @@ export function ProductShell({ avatarUrl, children, identity, spaces }: { avatar
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[96rem] px-4 py-6 pb-28 sm:px-6 md:pb-8 lg:px-8 lg:py-8" id="conteudo-principal">
+        <main className="mx-auto w-full max-w-[96rem] px-4 py-5 pb-28 sm:px-6 md:pb-8 lg:px-8 lg:py-7" id="conteudo-principal">
           {children}
         </main>
       </div>
