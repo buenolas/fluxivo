@@ -50,30 +50,70 @@ export async function listSpaceNavigation() {
   return spaces ?? [];
 }
 
+export async function listMemberAvatarUrls(userIds: string[]) {
+  if (!userIds.length) return new Map<string, string>();
+
+  const supabase = await createClient();
+  const { data: profiles, error } = await supabase
+    .from("shared_profiles")
+    .select("id,avatar_path")
+    .in("id", userIds);
+
+  if (error) throw error;
+
+  const signedAvatars = await Promise.all(
+    (profiles ?? []).map(async (profile) => {
+      if (!profile.id || !profile.avatar_path) return null;
+      const { data } = await supabase.storage
+        .from("avatars")
+        .createSignedUrl(profile.avatar_path, 300);
+      return data?.signedUrl ? ([profile.id, data.signedUrl] as const) : null;
+    }),
+  );
+
+  return new Map(signedAvatars.filter((entry): entry is readonly [string, string] => entry !== null));
+}
+
 export async function listSpacesOverview() {
   const supabase = await createClient();
-  const [{ data: spaces, error: spacesError }, { data: members, error: membersError }, invitations] =
+  const [{ data: spaces, error: spacesError }, { data: members, error: membersError }, { data: transactions, error: transactionsError }, invitations] =
     await Promise.all([
       supabase.from("spaces").select("*").order("updated_at", { ascending: false }),
       supabase.from("space_members").select("space_id").is("removed_at", null),
+      supabase.from("transactions").select("space_id,type,status,amount_cents"),
       supabase.rpc("list_my_pending_invitations"),
     ]);
 
-  if (spacesError || membersError || invitations.error) {
-    throw spacesError ?? membersError ?? invitations.error;
+  if (spacesError || membersError) {
+    throw spacesError ?? membersError;
   }
+
+  if (transactionsError) console.error("Fluxivo overview financial summary unavailable", transactionsError);
+  if (invitations.error) console.error("Fluxivo pending invitations unavailable", invitations.error);
 
   const memberCounts = new Map<string, number>();
   for (const member of members ?? []) {
     memberCounts.set(member.space_id, (memberCounts.get(member.space_id) ?? 0) + 1);
   }
 
+  const financials = new Map<string, { totalReceived: number; totalSpent: number }>();
+  for (const transaction of transactions ?? []) {
+    if (transaction.status !== "confirmed") continue;
+    const current = financials.get(transaction.space_id) ?? { totalReceived: 0, totalSpent: 0 };
+    if (transaction.type === "income") current.totalReceived += transaction.amount_cents;
+    if (transaction.type === "expense") current.totalSpent += transaction.amount_cents;
+    financials.set(transaction.space_id, current);
+  }
+
   return {
+    financialsAvailable: !transactionsError,
     spaces: (spaces ?? []).map((space) => ({
       ...space,
       participantCount: memberCounts.get(space.id) ?? 0,
+      totalReceived: financials.get(space.id)?.totalReceived ?? 0,
+      totalSpent: financials.get(space.id)?.totalSpent ?? 0,
     })),
-    invitations: invitations.data ?? [],
+    invitations: invitations.error ? [] : invitations.data ?? [],
   };
 }
 

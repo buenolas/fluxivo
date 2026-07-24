@@ -60,6 +60,35 @@ test.describe("fundação navegável", () => {
     });
   }
 
+  test("login permanece hidratado e não serializa credenciais na URL", async ({
+    anonymousPage,
+  }) => {
+    await anonymousPage.goto("/login");
+    await anonymousPage
+      .getByLabel("E-mail", { exact: true })
+      .fill("diagnostico.inexistente@example.com");
+    await anonymousPage
+      .getByLabel("Senha", { exact: true })
+      .fill("SenhaFicticia#2026");
+    await anonymousPage
+      .getByRole("button", { name: "Entrar", exact: true })
+      .click();
+
+    const authForm = anonymousPage.getByRole("form", {
+      name: "Formulário de autenticação",
+    });
+    await expect(authForm.getByRole("alert")).toContainText(
+      "E-mail ou senha inválidos.",
+    );
+    await expect(anonymousPage).toHaveURL((url) => {
+      return (
+        url.pathname === "/login" &&
+        !url.searchParams.has("login-email") &&
+        !url.searchParams.has("login-password")
+      );
+    });
+  });
+
   for (const [route, title] of globalProductRoutes) {
     test(`shell de produto ${route}`, async ({ page }) => {
       await expectDocumentFoundation(page, route);
@@ -185,46 +214,18 @@ test.describe("fundação navegável", () => {
   });
 });
 
-test.describe("PWA inicial", () => {
-  test("publica manifest instalável e os quatro ícones obrigatórios", async ({
+test.describe("execução exclusivamente web", () => {
+  test("não publica manifesto instalável nem fallback offline", async ({
     request,
   }) => {
-    const response = await request.get("/manifest.webmanifest");
+    expect((await request.get("/manifest.webmanifest")).status()).toBe(404);
+    expect((await request.get("/offline.html")).status()).toBe(404);
 
-    expect(response.ok()).toBe(true);
-    const manifest = (await response.json()) as {
-      name?: string;
-      short_name?: string;
-      display?: string;
-      start_url?: string;
-      icons?: Array<{ src: string; sizes?: string; purpose?: string }>;
-    };
-
-    expect(manifest.name).toContain("Fluxivo");
-    expect(manifest.short_name).toBe("Fluxivo");
-    expect(manifest.display).toBe("standalone");
-    expect(manifest.start_url).toBe("/");
-
-    const expectedIcons = [
-      ["/brand/icons/pwa-192.png", "192x192", "any"],
-      ["/brand/icons/pwa-512.png", "512x512", "any"],
-      ["/brand/icons/pwa-maskable-192.png", "192x192", "maskable"],
-      ["/brand/icons/pwa-maskable-512.png", "512x512", "maskable"],
-    ] as const;
-
-    for (const [src, sizes, purpose] of expectedIcons) {
-      expect(manifest.icons).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({ src, sizes, purpose }),
-        ]),
-      );
-      expect((await request.get(src)).ok()).toBe(true);
-    }
-  });
-
-  test("publica service worker e fallback offline", async ({ request }) => {
-    expect((await request.get("/sw.js")).ok()).toBe(true);
-    expect((await request.get("/offline.html")).ok()).toBe(true);
+    const cleanupWorker = await request.get("/sw.js");
+    expect(cleanupWorker.ok()).toBe(true);
+    expect(await cleanupWorker.text()).toContain(
+      "self.registration.unregister()",
+    );
   });
 });
 

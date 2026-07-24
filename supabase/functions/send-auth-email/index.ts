@@ -54,7 +54,6 @@ Deno.serve(async (request) => {
     messages = buildAuthEmailMessages({
       appUrl,
       emailData: payload.email_data,
-      supabaseUrl,
       user: payload.user,
     });
   } catch {

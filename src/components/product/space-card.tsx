@@ -18,11 +18,19 @@ type SpaceCardProps = {
     currency: string;
     target_date: string | null;
     participantCount: number;
+    totalReceived: number;
+    totalSpent: number;
   };
   archived?: boolean;
+  financialsAvailable?: boolean;
 };
 
-export function SpaceCard({ space, archived = false }: SpaceCardProps) {
+export function SpaceCard({ space, archived = false, financialsAvailable = true }: SpaceCardProps) {
+  const balance = space.totalReceived - space.totalSpent;
+  const progress = space.target_amount_cents > 0 ? (space.totalReceived / space.target_amount_cents) * 100 : 0;
+  const visualProgress = Math.min(Math.max(progress, 0), 100);
+  const roundedProgress = Math.round(progress);
+  const roundedVisualProgress = Math.round(visualProgress);
   return (
     <Card className={archived ? "bg-muted/30" : "transition-shadow hover:shadow-md"}>
       <CardHeader className="gap-4 pb-4">
@@ -34,12 +42,17 @@ export function SpaceCard({ space, archived = false }: SpaceCardProps) {
       </CardHeader>
       <CardContent className="space-y-5">
         <div>
-          <div className="flex items-baseline justify-between gap-4"><span className="font-mono text-lg font-semibold">{formatMoney(0, space.currency)}</span><span className="text-xs text-muted-foreground">de {formatMoney(space.target_amount_cents, space.currency)}</span></div>
-          <ProgressBar className="mt-3" label={`Progresso de ${space.name}`} value={0} />
-          <p className="mt-2 text-xs text-muted-foreground">Totais financeiros entram na Fase 4.</p>
+          <div className="flex items-baseline justify-between gap-4"><span className="font-mono text-lg font-semibold">{financialsAvailable ? formatMoney(space.totalReceived, space.currency) : "Indisponível"}</span><span className="text-xs text-muted-foreground">de {formatMoney(space.target_amount_cents, space.currency)}</span></div>
+          <ProgressBar
+            className="mt-3"
+            label={`Progresso de ${space.name}`}
+            value={financialsAvailable ? roundedVisualProgress : 0}
+            valueLabel={financialsAvailable ? `${roundedProgress}%` : "0%"}
+          />
+          <p className="mt-2 text-xs text-muted-foreground">{financialsAvailable ? `${roundedProgress}% da meta em entradas confirmadas.` : "Resumo financeiro indisponível no momento."}</p>
         </div>
         <dl className="grid grid-cols-2 gap-4 border-t pt-4 text-sm">
-          <div><dt className="text-xs text-muted-foreground">Saldo atual</dt><dd className="mt-1 font-mono font-medium">{formatMoney(0, space.currency)}</dd></div>
+          <div><dt className="text-xs text-muted-foreground">Saldo atual</dt><dd className="mt-1 font-mono font-medium">{financialsAvailable ? formatMoney(balance, space.currency) : "Indisponível"}</dd></div>
           <div><dt className="flex items-center gap-1 text-xs text-muted-foreground"><UsersThree aria-hidden="true" /> Participantes</dt><dd className="mt-1 font-mono font-medium">{space.participantCount}</dd></div>
         </dl>
         <p className="flex items-center gap-2 text-xs text-muted-foreground"><CalendarBlank aria-hidden="true" className="size-4" /> {space.target_date ? new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${space.target_date}T00:00:00Z`)) : "Sem data-alvo"}</p>
@@ -48,4 +61,3 @@ export function SpaceCard({ space, archived = false }: SpaceCardProps) {
     </Card>
   );
 }
-

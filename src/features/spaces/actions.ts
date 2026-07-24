@@ -7,6 +7,7 @@ import { domainErrorMessage } from "@/features/spaces/errors";
 import type { MemberRole, SpaceStatus } from "@/features/spaces/domain";
 import { parseMoneyToCents } from "@/lib/money";
 import { deliverPendingSpaceEmails } from "@/lib/email/delivery";
+import { invitationDeliveryDiagnostic, invitationDeliveryMessage } from "@/lib/email/invitation-delivery";
 import { requireVerifiedClaims } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
@@ -48,18 +49,19 @@ async function deliverInvitationEmail(
   invitationId: string,
   token: string,
 ) {
-  if (process.env.EMAIL_DELIVERY_ENABLED !== "true") return false;
+  if (process.env.EMAIL_DELIVERY_ENABLED !== "true") return { delivered: false, diagnostic: "configuration" as const };
 
   const { data: outboxId, error: outboxError } = await supabase.rpc(
     "get_invitation_email_outbox",
     { p_invitation_id: invitationId },
   );
-  if (outboxError || !outboxId) return false;
+  if (outboxError || !outboxId) return { delivered: false, diagnostic: "unknown" as const };
 
   const { error } = await supabase.functions.invoke("send-invitation-email", {
     body: { outboxId, token },
   });
-  return !error;
+  if (!error) return { delivered: true as const };
+  return { delivered: false as const, diagnostic: await invitationDeliveryDiagnostic(error) };
 }
 
 function validDate(value: string) {
@@ -214,15 +216,15 @@ export async function createInvitationAction(
     };
   }
 
-  const delivered = await deliverInvitationEmail(supabase, data[0].invitation_id, token);
+  const delivery = await deliverInvitationEmail(supabase, data[0].invitation_id, token);
   revalidatePath(`/espacos/${spaceId}/participantes`);
   return {
     status: "success",
-    message: delivered
+    message: delivery.delivered
       ? "Convite criado e enviado por e-mail. O link expira em 7 dias."
-      : "Convite criado, mas o e-mail não foi entregue. O registro foi preservado; use Reenviar ou compartilhe o link individual.",
+      : `Convite criado, mas o e-mail não foi entregue. ${invitationDeliveryMessage(delivery.diagnostic)} O registro foi preservado; use Reenviar ou compartilhe o link individual.`,
     invitationUrl: invitationUrl(token),
-    emailDelivered: delivered,
+    emailDelivered: delivery.delivered,
   };
 }
 
@@ -246,14 +248,14 @@ export async function resendInvitationAction(
     };
   }
 
-  const delivered = await deliverInvitationEmail(supabase, data[0].invitation_id, token);
+  const delivery = await deliverInvitationEmail(supabase, data[0].invitation_id, token);
   return {
     status: "success",
-    message: delivered
+    message: delivery.delivered
       ? "Novo link gerado e enviado por e-mail; o link anterior deixou de funcionar."
-      : "Novo link gerado, mas o e-mail não foi entregue. O link anterior deixou de funcionar; tente Reenviar novamente ou copie este link.",
+      : `Novo link gerado, mas o e-mail não foi entregue. ${invitationDeliveryMessage(delivery.diagnostic)} O link anterior deixou de funcionar; tente Reenviar novamente ou copie este link.`,
     invitationUrl: invitationUrl(token),
-    emailDelivered: delivered,
+    emailDelivered: delivery.delivered,
   };
 }
 

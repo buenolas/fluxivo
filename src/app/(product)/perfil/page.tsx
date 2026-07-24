@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { DownloadSimple, FloppyDisk, Info, Trash, UserCircle } from "@phosphor-icons/react/dist/ssr";
+import { CheckCircle, DownloadSimple, FloppyDisk, Info, Trash, UserCircle } from "@phosphor-icons/react/dist/ssr";
 
 import { SubmitButton } from "@/components/forms/submit-button";
+import { AvatarUploadForm } from "@/components/profile/avatar-upload-form";
 import { PageFeedback } from "@/components/product/page-feedback";
 import { PageHeader } from "@/components/product/page-header";
-import { InstallCard } from "@/components/pwa/install-card";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "Meu perfil" };
 const timezones = ["America/Sao_Paulo", "America/Manaus", "America/Cuiaba", "America/Recife", "America/Fortaleza", "America/Belem", "America/Rio_Branco"];
 
 export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ sucesso?: string; erro?: string }> }) {
-  const [{ claims, profile, preferences }, feedback] = await Promise.all([getProfileWithPreferences(), searchParams]);
+  const [{ avatarUrl, claims, profile, preferences }, feedback] = await Promise.all([getProfileWithPreferences(), searchParams]);
   const identity = identityFromClaims(claims);
 
   return (
@@ -29,12 +29,23 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
       <PageFeedback error={feedback.erro} success={feedback.sucesso} />
 
       <Card>
+        <CardHeader><CardTitle>Foto do perfil</CardTitle><CardDescription>Personalize como você aparece nos espaços compartilhados.</CardDescription></CardHeader>
+        <CardContent><AvatarUploadForm currentAvatarUrl={avatarUrl} initials={identity.initials} name={identity.name} /></CardContent>
+      </Card>
+
+      <Card>
         <form action={updateProfileAction}>
-          <CardHeader className="flex-row items-center gap-4">
-            <Avatar className="size-16"><AvatarFallback className="bg-primary/10 text-lg font-bold text-primary">{identity.initials}</AvatarFallback></Avatar>
-            <div><CardTitle>{profile.full_name}</CardTitle><CardDescription>{identity.email}</CardDescription><Badge className="mt-2" variant="outline">Conta autenticada</Badge></div>
+          <CardHeader className="flex flex-row items-center gap-4 border-b pb-5">
+            <Avatar className="size-16"><AvatarImage alt={`Avatar de ${identity.name}`} src={avatarUrl ?? undefined} /><AvatarFallback className="bg-primary/10 text-lg font-bold text-primary">{identity.initials}</AvatarFallback></Avatar>
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <CardTitle className="min-w-0">{profile.full_name}</CardTitle>
+                <Badge className="h-6 gap-1.5 px-2.5 text-xs font-medium" variant="outline"><CheckCircle aria-hidden="true" className="size-3.5 text-primary" weight="fill" />Conta autenticada</Badge>
+              </div>
+              <CardDescription className="truncate">{identity.email}</CardDescription>
+            </div>
           </CardHeader>
-          <CardContent className="grid gap-5 sm:grid-cols-2">
+          <CardContent className="grid gap-5 pt-1 sm:grid-cols-2">
             <div className="space-y-2"><Label htmlFor="profile-name">Nome completo</Label><Input defaultValue={profile.full_name} id="profile-name" maxLength={120} minLength={2} name="fullName" required /></div>
             <div className="space-y-2"><Label htmlFor="profile-timezone">Fuso horário</Label><select className="h-11 w-full rounded-xl border bg-background px-3 text-sm" defaultValue={profile.timezone} id="profile-timezone" name="timezone">{timezones.map((timezone) => <option key={timezone} value={timezone}>{timezone}</option>)}</select></div>
           </CardContent>
@@ -56,8 +67,6 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
             <CardFooter className="justify-end border-t"><SubmitButton pendingLabel="Salvando…" variant="outline"><FloppyDisk aria-hidden="true" /> Salvar preferências</SubmitButton></CardFooter>
           </form>
         </Card>
-
-        <InstallCard />
 
         <Card className="lg:col-span-2">
           <CardHeader><CardTitle>Seus dados</CardTitle><CardDescription>Controles de portabilidade e minimização conforme a LGPD.</CardDescription></CardHeader>

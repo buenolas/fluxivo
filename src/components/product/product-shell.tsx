@@ -18,7 +18,7 @@ import {
   Wallet,
 } from "@phosphor-icons/react";
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -107,8 +107,8 @@ function SidebarNavigation({ pathname, spaces, closeOnSelect = false }: { pathna
   const spaceItems = currentSpace ? getSpaceItems(currentSpace.id) : [];
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="px-4 pb-5 pt-6">
+    <div className="flex min-h-0 h-full flex-col">
+      <div className="shrink-0 px-4 pb-5 pt-6">
         <Link className="inline-flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" href="/espacos">
           <span className="relative block h-8 w-28">
             <Image alt="Fluxivo" className="object-contain object-left" fill priority sizes="112px" src="/brand/logos/fluxivo-logo-white.png" />
@@ -118,7 +118,7 @@ function SidebarNavigation({ pathname, spaces, closeOnSelect = false }: { pathna
       </div>
       <Separator className="bg-white/10" />
 
-      <nav aria-label="Navegação principal" className="flex-1 overflow-y-auto px-3 py-4">
+      <nav aria-label="Navegação principal" className="scrollbar-hidden min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4">
         <p className="px-3 pb-2 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-white/55">Conta</p>
         <div className="space-y-1">
           {globalItems.map((item) => (
@@ -143,7 +143,7 @@ function SidebarNavigation({ pathname, spaces, closeOnSelect = false }: { pathna
         ) : null}
       </nav>
 
-      <div className="p-3">
+      <div className="shrink-0 p-3">
         <div className="rounded-xl bg-white/8 p-3 text-xs leading-5 text-white/65">
           <Badge className="mb-2 border-white/15 bg-white/10 text-white hover:bg-white/10" variant="outline">Ambiente seguro</Badge>
           Dados isolados por Espaço e papel.
@@ -153,12 +153,13 @@ function SidebarNavigation({ pathname, spaces, closeOnSelect = false }: { pathna
   );
 }
 
-function AccountMenu({ identity }: { identity: AuthIdentity }) {
+function AccountMenu({ avatarUrl, identity }: { avatarUrl: string | null; identity: AuthIdentity }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button aria-label="Abrir menu da conta" className="h-11 gap-2 rounded-xl px-2" variant="ghost">
           <Avatar className="size-8">
+            <AvatarImage alt={`Avatar de ${identity.name}`} src={avatarUrl ?? undefined} />
             <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">{identity.initials}</AvatarFallback>
           </Avatar>
           <span className="hidden text-left text-sm sm:block">
@@ -223,13 +224,13 @@ function MobileNavigation({ pathname, spaces }: { pathname: string; spaces: Navi
   );
 }
 
-export function ProductShell({ children, identity, spaces }: { children: ReactNode; identity: AuthIdentity; spaces: NavigationSpace[] }) {
+export function ProductShell({ avatarUrl, children, identity, spaces }: { avatarUrl: string | null; children: ReactNode; identity: AuthIdentity; spaces: NavigationSpace[] }) {
   const pathname = usePathname();
   const currentSpace = currentSpaceForPath(pathname, spaces);
 
   return (
     <div className="min-h-svh bg-muted/25">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 bg-brand-deep lg:block">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 bg-brand-deep lg:flex lg:min-h-0 lg:flex-col">
         <SidebarNavigation pathname={pathname} spaces={spaces} />
       </aside>
 
@@ -265,7 +266,7 @@ export function ProductShell({ children, identity, spaces }: { children: ReactNo
                 <span className="absolute right-2 top-2 size-2 rounded-full bg-warning ring-2 ring-background" />
               </Link>
             </Button>
-            <AccountMenu identity={identity} />
+            <AccountMenu avatarUrl={avatarUrl} identity={identity} />
           </div>
         </header>
 

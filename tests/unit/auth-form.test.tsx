@@ -83,6 +83,16 @@ describe("AuthForm", { timeout: 15_000 }, () => {
     });
   });
 
+  it("usa POST como fallback e nunca serializa a senha na URL sem hidratação", () => {
+    render(<AuthForm variant="login" />);
+
+    const form = screen.getByRole("form", {
+      name: "Formulário de autenticação",
+    });
+    expect(form).toHaveAttribute("method", "post");
+    expect(form).toHaveAttribute("action", "/login");
+  });
+
   it("inicia Google OAuth com PKCE apontando para o callback e destino seguro", async () => {
     const user = userEvent.setup();
     render(<AuthForm googleAuthEnabled nextPath="/notificacoes" variant="login" />);

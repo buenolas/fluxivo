@@ -20,6 +20,13 @@ function response(body: Record<string, unknown>, status: number) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 }
 
+function safeDiagnostic(error: BrevoError) {
+  if (error.code === "EMAIL_CONFIGURATION_ERROR") return "configuration";
+  if (error.code === "EMAIL_PROVIDER_UNAVAILABLE") return "provider-unavailable";
+  if (error.status === 401 || error.status === 403) return "provider-auth";
+  return "provider-rejected";
+}
+
 Deno.serve(async (request) => {
   if (request.method !== "POST") return response({ code: "METHOD_NOT_ALLOWED" }, 405);
 
@@ -64,7 +71,8 @@ Deno.serve(async (request) => {
   } catch (error) {
     const failure = error instanceof BrevoError ? error.code : "EMAIL_PROVIDER_UNAVAILABLE";
     await finish(false, undefined, failure);
-    return response({ code: "EMAIL_DELIVERY_FAILED", persisted: true }, 502);
+    const diagnostic = error instanceof BrevoError ? safeDiagnostic(error) : "provider-unavailable";
+    return response({ code: "EMAIL_DELIVERY_FAILED", diagnostic, persisted: true }, 502);
   }
 
   await recordEmailDelivery(adminClient, {

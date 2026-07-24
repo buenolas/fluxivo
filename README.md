@@ -36,7 +36,7 @@ O Next.js usa `.env.local`. Para o Google OAuth da stack Supabase local, copie
 segredos das Edge Functions locais ficam em `supabase/functions/.env`; todos
 esses arquivos são ignorados pelo Git.
 
-A aplicação fica disponível em [http://localhost:3000](http://localhost:3000). Execute `npm run db:start` antes do servidor e configure a URL e a chave publicável exibidas pelo Supabase local.
+A aplicação fica disponível em [http://127.0.0.1:3000](http://127.0.0.1:3000). Execute `npm run db:start` antes do servidor e configure a URL e a chave publicável exibidas pelo Supabase local.
 
 ## Variáveis de ambiente
 

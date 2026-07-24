@@ -20,10 +20,12 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset --local",
     "db:lint": "supabase db lint --local --schema public,private --level warning --fail-on warning",
+    "email:functions": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/start-brevo-functions.ps1",
     "test:db": "supabase test db supabase/tests --local",
     "types:database": "supabase gen types --local --schema public > src/types/database.ts",
     "test:e2e": "playwright test",
     "test:a11y": "playwright test tests/e2e/accessibility.spec.ts",
+    "check:runtime": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/check-fluxivo-runtime.ps1",
     "icons:generate": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/generate-brand-icons.ps1"
   },
   "dependencies": {

@@ -11,6 +11,7 @@ import {
 
 import { ConfirmTransactionButton } from "@/components/finance/confirm-transaction-button";
 import { ReceiptUploadForm } from "@/components/finance/receipt-upload-form";
+import { TransactionForm } from "@/components/finance/transaction-form";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { PageFeedback } from "@/components/product/page-feedback";
 import { PageHeader } from "@/components/product/page-header";
@@ -84,7 +85,8 @@ export default async function TransactionsPage({
         title="Movimentações"
       />
       <PageFeedback error={feedback.erro} success={feedback.sucesso} />
-      {canWrite ? (
+      {canWrite ? <TransactionForm action={createAction} activeBudget={activeBudget} currentMemberId={currentMembership.id} isOwner={isOwner} memberships={memberships} paymentLabels={paymentLabels} /> : null}
+      {false && canWrite ? (
         <Card>
           <form action={createAction}>
             <CardHeader>

@@ -345,7 +345,14 @@ export function AuthForm({
   }
 
   return (
-    <form aria-busy={pending} aria-label="Formulário de autenticação" className="space-y-4" onSubmit={handleSubmit}>
+    <form
+      action="/login"
+      aria-busy={pending}
+      aria-label="Formulário de autenticação"
+      className="space-y-4"
+      method="post"
+      onSubmit={handleSubmit}
+    >
       {feedback ? <AuthFeedback feedback={feedback} /> : null}
 
       {hasGoogle && googleAuthEnabled ? (

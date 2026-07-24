@@ -50,7 +50,7 @@ export default async function SettingsPage({
         status={space.status}
       />
       <PageHeader
-        description="Identidade e ciclo de vida são protegidos no servidor, no banco e pela RLS."
+        description="Gerencie a identidade e o ciclo de vida deste Espaço."
         eyebrow={space.name}
         title="Configurações"
       />
@@ -59,13 +59,13 @@ export default async function SettingsPage({
         <div className="space-y-6">
           <Card>
             <form action={updateAction}>
-              <CardHeader>
+              <CardHeader className="border-b pb-5">
                 <CardTitle>Identidade do Espaço</CardTitle>
                 <CardDescription>
                   Apenas Responsáveis podem alterar estes dados.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-5">
+              <CardContent className="space-y-5 pt-1">
                 <div className="grid gap-5 sm:grid-cols-[7rem_minmax(0,1fr)]">
                   <div className="space-y-2">
                     <Label htmlFor="settings-icon">Símbolo</Label>

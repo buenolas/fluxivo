@@ -173,6 +173,15 @@
   outline-color: var(--brand-cyan);
 }
 
+.scrollbar-hidden {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+}
+
 /*
  * The official Azul Fluxo and Slate tokens remain unchanged above. Their
  * slightly darker foreground companions are used only for normal-size text on

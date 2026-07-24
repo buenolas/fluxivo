@@ -62,7 +62,10 @@ export default defineConfig({
       NEXT_PUBLIC_APP_URL: baseURL,
     },
     url: baseURL,
-    reuseExistingServer: !process.env.CI,
+    // A reutilização silenciosa de um Next antigo mascarou alterações e criou
+    // medições inconsistentes durante a auditoria. Só reutilize quando isso
+    // for explicitamente solicitado pelo executor.
+    reuseExistingServer: process.env.FLUXIVO_REUSE_SERVER === "true",
     timeout: 120_000,
     stdout: "ignore",
     stderr: "pipe",

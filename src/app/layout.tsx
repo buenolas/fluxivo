@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next"
 import localFont from "next/font/local"
 
-import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register"
+import { LegacyPwaCleanup } from "@/components/runtime/legacy-pwa-cleanup"
 import { TooltipProvider } from "@/components/ui/tooltip"
 
 import "./globals.css"
@@ -29,7 +29,7 @@ const jetBrainsMono = localFont({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://127.0.0.1:3000"),
   applicationName: "Fluxivo",
   title: {
     default: "Fluxivo — objetivos financeiros compartilhados",
@@ -37,7 +37,6 @@ export const metadata: Metadata = {
   },
   description:
     "Organize metas, orçamento e movimentações de objetivos financeiros compartilhados com clareza.",
-  manifest: "/manifest.webmanifest",
   icons: {
     icon: [
       { url: "/brand/icons/favicon-16.png", sizes: "16x16", type: "image/png" },
@@ -68,12 +67,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       lang="pt-BR"
       className={`${inter.variable} ${jetBrainsMono.variable} h-full antialiased`}
     >
+      <head>
+        <LegacyPwaCleanup />
+      </head>
       <body className="flex min-h-full flex-col">
         <a className="skip-link" href="#conteudo-principal">
           Pular para o conteúdo
         </a>
         <TooltipProvider>{children}</TooltipProvider>
-        <ServiceWorkerRegister />
       </body>
     </html>
   )

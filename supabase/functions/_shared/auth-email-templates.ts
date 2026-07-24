@@ -31,26 +31,58 @@ export type AuthEmailMessage = {
   to: string;
 };
 
-function safeRedirect(value: string, fallback: string) {
+function trustedAppOrigin(value: string) {
+  const url = new URL(value);
+  const localDevelopment = url.protocol === "http:" &&
+    ["localhost", "127.0.0.1"].includes(url.hostname);
+
+  if (
+    (url.protocol !== "https:" && !localDevelopment) ||
+    url.username ||
+    url.password ||
+    url.pathname !== "/" ||
+    url.search ||
+    url.hash
+  ) {
+    throw new Error("INVALID_APP_URL");
+  }
+
+  return url.origin;
+}
+
+function safeRedirect(value: string, appUrl: string) {
+  const appOrigin = trustedAppOrigin(appUrl);
+  const fallback = new URL("/auth/callback", appOrigin);
+
   try {
     const url = new URL(value);
-    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) return fallback;
+    if (
+      url.origin !== appOrigin ||
+      url.pathname !== "/auth/callback" ||
+      url.username ||
+      url.password ||
+      url.hash
+    ) {
+      return fallback.toString();
+    }
     return url.toString();
   } catch {
-    return fallback;
+    return fallback.toString();
   }
 }
 
-function verificationUrl(
-  supabaseUrl: string,
+function confirmationUrl(
+  appUrl: string,
   tokenHash: string,
   type: Exclude<AuthEmailAction, "reauthentication">,
   redirectTo: string,
 ) {
-  const url = new URL("/auth/v1/verify", supabaseUrl);
-  url.searchParams.set("token", tokenHash);
+  const appOrigin = trustedAppOrigin(appUrl);
+  const redirectUrl = new URL(redirectTo);
+  const url = new URL("/auth/confirm", appOrigin);
+  url.searchParams.set("token_hash", tokenHash);
   url.searchParams.set("type", type);
-  url.searchParams.set("redirect_to", redirectTo);
+  url.searchParams.set("next", redirectUrl.searchParams.get("next") ?? "/espacos");
   return url.toString();
 }
 
@@ -68,13 +100,13 @@ function linkMessage(input: {
   description: string;
   redirectTo: string;
   subject: string;
-  supabaseUrl: string;
+  appUrl: string;
   title: string;
   to: string;
   tokenHash: string;
   userId: string;
 }) {
-  const href = verificationUrl(input.supabaseUrl, input.tokenHash, input.action, input.redirectTo);
+  const href = confirmationUrl(input.appUrl, input.tokenHash, input.action, input.redirectTo);
   return {
     html: emailLayout({
       buttonLabel: input.buttonLabel,
@@ -92,7 +124,6 @@ function linkMessage(input: {
 export function buildAuthEmailMessages(input: {
   appUrl: string;
   emailData: AuthEmailData;
-  supabaseUrl: string;
   user: AuthEmailUser;
 }): AuthEmailMessage[] {
   const { emailData, user } = input;
@@ -121,7 +152,7 @@ export function buildAuthEmailMessages(input: {
         description: "Confirme a alteração usando seu endereço de e-mail atual.",
         redirectTo,
         subject: "Confirme a alteração do seu e-mail no Fluxivo",
-        supabaseUrl: input.supabaseUrl,
+        appUrl: input.appUrl,
         title: "Alteração de e-mail",
         to: user.email,
         tokenHash: emailData.token_hash_new,
@@ -138,7 +169,7 @@ export function buildAuthEmailMessages(input: {
         description: "Confirme este endereço como o novo e-mail da sua conta Fluxivo.",
         redirectTo,
         subject: "Confirme seu novo e-mail no Fluxivo",
-        supabaseUrl: input.supabaseUrl,
+        appUrl: input.appUrl,
         title: "Confirme seu novo e-mail",
         to: newEmail,
         tokenHash: newEmailHash,
@@ -181,7 +212,7 @@ export function buildAuthEmailMessages(input: {
   return [linkMessage({
     action: emailData.email_action_type,
     redirectTo,
-    supabaseUrl: input.supabaseUrl,
+    appUrl: input.appUrl,
     to: user.email,
     tokenHash: emailData.token_hash,
     userId: user.id,

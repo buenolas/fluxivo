@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { ProductShell } from "@/components/product/product-shell";
+import { getAvatarUrl } from "@/features/profile/data";
 import { listSpaceNavigation } from "@/features/spaces/data";
 import { identityFromClaims, requireVerifiedClaims } from "@/lib/auth/session";
 
@@ -18,6 +19,10 @@ export const metadata: Metadata = {
 
 export default async function ProductLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const claims = await requireVerifiedClaims();
-  const spaces = await listSpaceNavigation();
-  return <ProductShell identity={identityFromClaims(claims)} spaces={spaces}>{children}</ProductShell>;
+  const [avatarUrl, spaces] = await Promise.all([
+    getAvatarUrl(claims.sub),
+    listSpaceNavigation(),
+  ]);
+
+  return <ProductShell avatarUrl={avatarUrl} identity={identityFromClaims(claims)} spaces={spaces}>{children}</ProductShell>;
 }
