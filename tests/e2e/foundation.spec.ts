@@ -101,6 +101,19 @@ test.describe("fundação navegável", () => {
     });
   }
 
+  test("logout global pede confirmação antes de agir", async ({ page }) => {
+    await page.goto("/espacos");
+    await page.getByRole("button", { name: "Abrir menu da conta" }).click();
+
+    await page.getByRole("menuitem", { name: "Sair de todos os dispositivos" }).click();
+    const confirmation = page.getByRole("alertdialog", { name: "Encerrar sessão em todos os dispositivos?" });
+    await expect(confirmation).toBeVisible();
+    await expect(confirmation).toContainText("Será necessário entrar novamente");
+
+    await confirmation.getByRole("button", { name: "Cancelar" }).click();
+    await expect(confirmation).not.toBeVisible();
+  });
+
   test("rotas do Espaço usam dados persistidos", async ({ page }) => {
     const id = await existingSpaceId(page);
     const routes = [[`/espacos/${id}`, "Espaço E2E Fluxivo"], [`/espacos/${id}/orcamento`, "Orçamento"], [`/espacos/${id}/movimentacoes`, "Movimentações"], [`/espacos/${id}/participantes`, "Participantes"], [`/espacos/${id}/historico`, "Histórico"], [`/espacos/${id}/configuracoes`, "Configurações"]] as const;
@@ -189,6 +202,61 @@ test.describe("fundação navegável", () => {
     await expect(page.getByText("Espaço E2E Fluxivo", { exact: true })).toBeVisible();
   });
 
+  test("valida a meta no navegador antes de enviar o formulário", async ({ page }) => {
+    await page.goto("/espacos/novo");
+    const targetAmount = page.getByLabel("Meta total", { exact: true });
+
+    await targetAmount.fill("abc");
+    expect(await targetAmount.evaluate((element) => (element as HTMLInputElement).validity.valid)).toBe(false);
+
+    await targetAmount.fill("35.000,00");
+    expect(await targetAmount.evaluate((element) => (element as HTMLInputElement).validity.valid)).toBe(true);
+  });
+
+  test("formulário de Espaço mostra somente informações acionáveis", async ({ page }) => {
+    await page.goto("/espacos/novo");
+
+    await expect(page.getByRole("heading", { name: "O que será preparado" })).toHaveCount(0);
+    for (const text of [
+      "Um objetivo em Planejamento",
+      "Você como primeiro Responsável",
+      "Isolamento por RLS",
+      "Auditoria desde a criação",
+    ]) {
+      await expect(page.getByText(text, { exact: true })).toHaveCount(0);
+    }
+    await expect(page.getByRole("heading", { level: 1, name: "Criar novo Espaço" })).toBeVisible();
+    await expect(page.locator("form")).toBeVisible();
+  });
+
+  test("a ação Configurações permanece legível sem hover", async ({ page }) => {
+    const id = await existingSpaceId(page);
+    await page.goto(`/espacos/${id}`);
+
+    const settingsLink = page.locator("main").getByRole("link", { name: "Configurações" });
+    await expect(settingsLink).toBeVisible();
+    const colors = await settingsLink.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { color: style.color, backgroundColor: style.backgroundColor };
+    });
+
+    expect(colors.backgroundColor).toBe("rgb(255, 255, 255)");
+    expect(colors.color).not.toBe("rgb(255, 255, 255)");
+  });
+
+  test("visão geral não consulta anexos que não exibe", async ({ page }) => {
+    const id = await existingSpaceId(page);
+    const attachmentRequests: string[] = [];
+    page.on("request", (request) => {
+      if (new URL(request.url()).pathname.endsWith("/attachments")) attachmentRequests.push(request.url());
+    });
+
+    await page.goto(`/espacos/${id}`);
+    await expect(page.getByText("Visão geral do grupo", { exact: true })).toBeVisible();
+
+    expect(attachmentRequests).toEqual([]);
+  });
+
   test("responde com 404 para uma rota inexistente", async ({ page }) => {
     const response = await page.goto("/rota-inexistente-fase-1");
 
@@ -231,6 +299,7 @@ test.describe("execução exclusivamente web", () => {
 
 test.describe("responsividade sem rolagem horizontal", () => {
   const viewports = [
+    { width: 320, height: 800 },
     { width: 360, height: 800 },
     { width: 768, height: 900 },
     { width: 1024, height: 900 },
@@ -246,7 +315,7 @@ test.describe("responsividade sem rolagem horizontal", () => {
       await expectNoHorizontalOverflow(anonymousPage);
 
       const id = await existingSpaceId(page);
-      for (const route of ["/espacos", `/espacos/${id}`] as const) {
+      for (const route of ["/espacos", "/espacos/novo", `/espacos/${id}`] as const) {
         await expectDocumentFoundation(page, route);
         await expectNoHorizontalOverflow(page);
       }

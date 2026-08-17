@@ -64,6 +64,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
+      data-scroll-behavior="smooth"
       lang="pt-BR"
       className={`${inter.variable} ${jetBrainsMono.variable} h-full antialiased`}
     >

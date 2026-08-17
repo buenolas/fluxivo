@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import ProductLoading from "@/app/(product)/loading";
+import { PageFeedback } from "@/components/product/page-feedback";
 import { ProgressBar } from "@/components/product/progress-bar";
 import { StatePanel } from "@/components/product/state-panel";
 
@@ -47,5 +48,15 @@ describe("componentes fundamentais", () => {
     expect(
       screen.getByText("Excedente de 40% mostrado separadamente."),
     ).toBeInTheDocument();
+  });
+
+  it("diferencia feedback de sucesso e erro para tecnologias assistivas", () => {
+    const { rerender } = render(<PageFeedback success="Espaço criado." />);
+
+    expect(screen.getByRole("status")).toHaveAttribute("aria-live", "polite");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+    rerender(<PageFeedback error="Revise os campos." />);
+    expect(screen.getByRole("alert")).toHaveAttribute("aria-live", "assertive");
   });
 });

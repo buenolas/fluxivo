@@ -1,5 +1,6 @@
 import { cache } from "react";
 
+import { getVerifiedClaims } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 
@@ -29,10 +30,8 @@ export const getSpaceAccess = cache(async (spaceId: string) => {
 
   if (!space) return null;
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const currentMembership = memberships?.find((member) => member.user_id === user?.id) ?? null;
+  const claims = await getVerifiedClaims();
+  const currentMembership = memberships?.find((member) => member.user_id === claims?.sub) ?? null;
 
   if (!currentMembership) return null;
 
@@ -107,6 +106,7 @@ export async function listSpacesOverview() {
 
   return {
     financialsAvailable: !transactionsError,
+    invitationsAvailable: !invitations.error,
     spaces: (spaces ?? []).map((space) => ({
       ...space,
       participantCount: memberCounts.get(space.id) ?? 0,
@@ -157,12 +157,15 @@ export async function listSpaceAudit(spaceId: string) {
   return data ?? [];
 }
 
-export async function getFinancialWorkspace(spaceId: string) {
+export async function getFinancialWorkspace(spaceId: string, options: { includeAttachments?: boolean } = {}) {
   const supabase = await createClient();
+  const includeAttachments = options.includeAttachments ?? true;
   const [budget, transactions, attachments] = await Promise.all([
     supabase.from("budget_items").select("*").eq("space_id", spaceId).order("sort_order").order("created_at"),
     supabase.from("transactions").select("*").eq("space_id", spaceId).order("created_at", { ascending: false }),
-    supabase.from("attachments").select("*").eq("space_id", spaceId).is("removed_at", null).order("created_at", { ascending: false }),
+    includeAttachments
+      ? supabase.from("attachments").select("*").eq("space_id", spaceId).is("removed_at", null).order("created_at", { ascending: false })
+      : Promise.resolve({ data: [], error: null }),
   ]);
 
   if (budget.error || transactions.error || attachments.error) {

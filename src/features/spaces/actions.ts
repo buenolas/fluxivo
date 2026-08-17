@@ -109,7 +109,6 @@ export async function createSpaceAction(formData: FormData) {
     );
   }
 
-  revalidatePath("/espacos");
   redirect(withMessage(`/espacos/${data}`, "sucesso", "Espaço criado com você como primeiro Responsável."));
 }
 
