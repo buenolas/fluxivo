@@ -28,11 +28,26 @@ describe("LogoutButton", () => {
     mocks.signOut.mockResolvedValue({ error: null });
   });
 
-  it("redireciona somente depois do logout global bem-sucedido", async () => {
+  it("solicita confirmação antes de encerrar todas as sessões", async () => {
     const user = userEvent.setup();
     render(<LogoutButton />);
 
     await user.click(screen.getByRole("button", { name: "Sair de todos os dispositivos" }));
+
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Encerrar sessão em todos os dispositivos?" })).toBeInTheDocument();
+    expect(mocks.signOut).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  });
+
+  it("redireciona somente depois do logout global confirmado e bem-sucedido", async () => {
+    const user = userEvent.setup();
+    render(<LogoutButton />);
+
+    await user.click(screen.getByRole("button", { name: "Sair de todos os dispositivos" }));
+    await user.click(screen.getByRole("button", { name: "Confirmar saída" }));
 
     await waitFor(() => {
       expect(mocks.signOut).toHaveBeenCalledWith({ scope: "global" });
@@ -47,11 +62,12 @@ describe("LogoutButton", () => {
     render(<LogoutButton />);
 
     await user.click(screen.getByRole("button", { name: "Sair de todos os dispositivos" }));
+    await user.click(screen.getByRole("button", { name: "Confirmar saída" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Sua conta continua conectada neste navegador",
     );
-    expect(screen.getByRole("button", { name: /Tentar sair novamente/ })).toHaveAttribute("aria-describedby");
+    expect(screen.getByRole("button", { name: "Tentar novamente" })).toBeEnabled();
     expect(mocks.replace).not.toHaveBeenCalled();
   });
 });

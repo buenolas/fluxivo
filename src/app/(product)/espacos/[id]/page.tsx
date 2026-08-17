@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "Visão geral" };
 export default async function SpacePage({ params, searchParams }: SpaceRouteProps & { searchParams: Promise<{ sucesso?: string; erro?: string }> }) {
   const { space, memberships, currentMembership } = await requireSpace(params);
   const [{ budgetItems, transactions }, feedback, expiringInvitation] = await Promise.all([
-    getFinancialWorkspace(space.id),
+    getFinancialWorkspace(space.id, { includeAttachments: false }),
     searchParams,
     currentMembership.role === "owner" ? hasExpiringInvitation(space.id) : Promise.resolve(false),
   ]);

@@ -1,4 +1,5 @@
 import type { JwtPayload } from "@supabase/supabase-js";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
@@ -12,7 +13,7 @@ export type AuthIdentity = {
   initials: string;
 };
 
-export async function getVerifiedClaims(): Promise<JwtPayload | null> {
+export const getVerifiedClaims = cache(async (): Promise<JwtPayload | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
 
@@ -21,7 +22,7 @@ export async function getVerifiedClaims(): Promise<JwtPayload | null> {
   }
 
   return data.claims;
-}
+});
 
 export async function requireVerifiedClaims(nextPath = "/espacos"): Promise<JwtPayload> {
   const claims = await getVerifiedClaims();

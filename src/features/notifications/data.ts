@@ -6,3 +6,18 @@ export async function listNotifications() {
   if (error) throw error;
   return data ?? [];
 }
+
+export async function countUnreadNotifications() {
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("notifications")
+    .select("id", { count: "exact", head: true })
+    .is("read_at", null);
+
+  if (error) {
+    console.error("Fluxivo unread notifications count unavailable", error);
+    return null;
+  }
+
+  return count ?? 0;
+}

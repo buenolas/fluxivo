@@ -40,6 +40,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { LogoutButton } from "@/components/auth/logout-button";
+import { hasUnreadNotifications, notificationAriaLabel } from "@/features/notifications/presentation";
 import type { AuthIdentity } from "@/lib/auth/session";
 
 type NavIcon = ComponentType<{
@@ -175,9 +176,7 @@ function AccountMenu({ avatarUrl, identity }: { avatarUrl: string | null; identi
         <DropdownMenuItem asChild>
           <Link href="/perfil"><UserCircle aria-hidden="true" /> Meu perfil</Link>
         </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <LogoutButton />
-        </DropdownMenuItem>
+        <LogoutButton asMenuItem />
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -195,7 +194,7 @@ function MobileNavigation({ pathname, spaces }: { pathname: string; spaces: Navi
           return (
             <Link
               aria-current={active ? "page" : undefined}
-              className={`flex flex-col items-center justify-center gap-1 text-[0.68rem] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${active ? "text-primary" : "text-muted-foreground"}`}
+              className={`flex flex-col items-center justify-center gap-1 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${active ? "text-primary" : "text-muted-foreground"}`}
               href={item.href}
               key={item.href}
             >
@@ -206,7 +205,7 @@ function MobileNavigation({ pathname, spaces }: { pathname: string; spaces: Navi
         })}
         <Sheet>
           <SheetTrigger asChild>
-            <Button className="h-full w-full flex-col gap-1 rounded-none px-0 py-0 text-[0.68rem] text-muted-foreground" type="button" variant="ghost">
+            <Button className="h-full w-full flex-col gap-1 rounded-none px-0 py-0 text-xs text-muted-foreground" type="button" variant="ghost">
               <List aria-hidden="true" className="size-5" />
               <span>Menu</span>
             </Button>
@@ -224,9 +223,10 @@ function MobileNavigation({ pathname, spaces }: { pathname: string; spaces: Navi
   );
 }
 
-export function ProductShell({ avatarUrl, children, identity, spaces }: { avatarUrl: string | null; children: ReactNode; identity: AuthIdentity; spaces: NavigationSpace[] }) {
+export function ProductShell({ avatarUrl, children, identity, spaces, unreadNotificationCount }: { avatarUrl: string | null; children: ReactNode; identity: AuthIdentity; spaces: NavigationSpace[]; unreadNotificationCount: number | null }) {
   const pathname = usePathname();
   const currentSpace = currentSpaceForPath(pathname, spaces);
+  const hasUnread = hasUnreadNotifications(unreadNotificationCount);
 
   return (
     <div className="min-h-svh">
@@ -260,10 +260,10 @@ export function ProductShell({ avatarUrl, children, identity, spaces }: { avatar
             </div>
           </div>
           <div className="flex items-center gap-1 sm:gap-2">
-            <Button aria-label="Ver notificações" asChild size="icon" variant="ghost">
+            <Button aria-label={notificationAriaLabel(unreadNotificationCount)} asChild size="icon" variant="ghost">
               <Link className="relative" href="/notificacoes">
                 <Bell aria-hidden="true" className="size-5" />
-                <span className="absolute right-2 top-2 size-2 rounded-full bg-warning ring-2 ring-background" />
+                {hasUnread ? <span aria-hidden="true" className="absolute right-2 top-2 size-2 rounded-full bg-warning ring-2 ring-background" /> : null}
               </Link>
             </Button>
             <AccountMenu avatarUrl={avatarUrl} identity={identity} />

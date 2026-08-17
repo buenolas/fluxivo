@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EnvelopeOpen, FolderOpen, Plus } from "@phosphor-icons/react/dist/ssr";
+import { EnvelopeOpen, FolderOpen, Plus, WarningCircle } from "@phosphor-icons/react/dist/ssr";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { PageHeader } from "@/components/product/page-header";
 import { SpaceCard } from "@/components/product/space-card";
 import { StatePanel } from "@/components/product/state-panel";
@@ -33,7 +34,11 @@ export default async function SpacesPage() {
       </div>
     );
   }
-  const { financialsAvailable, spaces, invitations } = overview;
+  const { financialsAvailable, invitationsAvailable, spaces, invitations } = overview;
+  const unavailableData = [
+    !financialsAvailable ? "resumos financeiros" : null,
+    !invitationsAvailable ? "convites pendentes" : null,
+  ].filter((item): item is string => item !== null);
   const active = spaces.filter((space) => !["finalized", "archived"].includes(space.status));
   const closed = spaces.filter((space) => ["finalized", "archived"].includes(space.status));
 
@@ -45,6 +50,17 @@ export default async function SpacesPage() {
         eyebrow="Visão geral"
         title="Meus Espaços"
       />
+
+      {unavailableData.length ? (
+        <Alert aria-live="polite" role="status" variant="default">
+          <WarningCircle aria-hidden="true" />
+          <AlertTitle>Alguns dados estão indisponíveis</AlertTitle>
+          <AlertDescription>
+            {unavailableData.join(" e ")} não puderam ser carregados agora. Os demais dados continuam disponíveis.{" "}
+            <Link className="font-medium text-primary underline underline-offset-4" href="/espacos">Tentar novamente</Link>
+          </AlertDescription>
+        </Alert>
+      ) : null}
 
       {invitations.length ? (
         <section aria-labelledby="pending-invitations-title" className="space-y-3">

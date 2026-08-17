@@ -16,7 +16,7 @@ export function PageHeader({ eyebrow, title, description, action }: PageHeaderPr
         <h1 className="text-3xl font-bold tracking-[-0.025em] text-white sm:text-4xl">{title}</h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-white/70 sm:text-base">{description}</p>
       </div>
-      {action ? <div className="relative shrink-0 [&_[data-variant=default]]:bg-white [&_[data-variant=default]]:text-brand-deep [&_[data-variant=default]]:hover:bg-white/90">{action}</div> : null}
+      {action ? <div className="relative shrink-0 [&_[data-variant=default]]:bg-white [&_[data-variant=default]]:text-brand-deep [&_[data-variant=default]]:hover:bg-white/90 [&_[data-variant=outline]]:border-white/25 [&_[data-variant=outline]]:bg-white [&_[data-variant=outline]]:text-brand-deep [&_[data-variant=outline]]:hover:bg-white/90 [&_[data-variant=outline]]:hover:text-brand-deep">{action}</div> : null}
     </header>
   );
 }
